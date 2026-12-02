@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id" translate="no" class="notranslate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>12 Sumatif Akhir Semester Ganjil 2026</title>
+    <style>
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            overflow: hidden; 
+            font-family: Arial, sans-serif;
+            -webkit-user-select: none; 
+            -ms-user-select: none; 
+            user-select: none; 
+        }
+        iframe { 
+            width: 100%; 
+            height: 100%; 
+            border: none; 
+            display: block;
+        }
+        #lock-screen {
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background-color: #e60000; 
+            color: white; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            padding: 20px; 
+            box-sizing: border-box; 
+            z-index: 9999;
+        }
+        h1 { 
+            font-size: 28px; 
+            margin-bottom: 20px; 
+            text-transform: uppercase; 
+        }
+        p { 
+            font-size: 16px; 
+            line-height: 1.5; 
+            max-width: 500px; 
+            font-weight: bold; 
+        }
+        .violation-count { 
+            margin: 20px 0; 
+            font-weight: normal; 
+            font-size: 16px; 
+        }
+        .device-box {
+            background-color: #990000; 
+            padding: 15px 25px; 
+            border-radius: 8px;
+            font-family: monospace; 
+            font-size: 13px; 
+            margin-top: 10px;
+        }
+        .unlock-btn {
+            margin-top: 30px; 
+            padding: 10px 20px; 
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.7); 
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 5px; 
+            font-size: 13px; 
+            cursor: pointer;
+        }
+        .unlock-btn:hover { 
+            background-color: rgba(255, 255, 255, 0.1); 
+            color: white; 
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;" translate="no" class="notranslate">
+
+    <!-- Link Google Form Ujian Kelas 12 -->
+    <iframe id="exam-frame" translate="no" src="https://google.com"></iframe>
+
+    <!-- Layar Pemblokiran Merah -->
+    <div id="lock-screen">
+        <h1>UJIAN TERKUNCI<br>PERMANEN</h1>
+        <p>BATAS MAKSIMUM PELANGGARAN TELAH DICAPAI. PERANGKAT INI TELAH DIBLOKIR DARI AKSES SOAL. SILAKAN MELAPOR KE PENGAWAS UNTUK MENGIKUTI UJIAN SUSULAN!</p>
+        <div class="violation-count">Jumlah Pelanggaran: <span id="v-count">0</span>/<span id="v-max">5</span></div>
+        <div class="device-box" id="device-info"></div>
+        
+        <!-- Tombol Buka Kunci Khusus Pengawas -->
+        <button class="unlock-btn" onclick="unlockExam()">Buka Kunci (Khusus Pengawas)</button>
+    </div>
+
+    <script>
+        // === PENGATURAN UTAMA ===
+        const MAX_VIOLATIONS = 5;         // Batas maksimal pelanggaran: 5 kali
+        const SUPERVISOR_PIN = "031226";  // Kode PIN pengawas: 031226
+        // ========================
+
+        let violations = parseInt(localStorage.getItem('exam_violations_12')) || 0;
+        let deviceId = localStorage.getItem('exam_device_id');
+        if (!deviceId) {
+            deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+            localStorage.setItem('exam_device_id', deviceId);
+        }
+
+        const lockScreen = document.getElementById('lock-screen');
+        const examFrame = document.getElementById('exam-frame');
+
+        function lockExam() {
+            examFrame.style.display = 'none';
+            lockScreen.style.display = 'flex';
+            document.getElementById('v-count').innerText = violations;
+            document.getElementById('v-max').innerText = MAX_VIOLATIONS;
+            const isMobile = /Mobi|Android/i.test(navigator.userAgent) ? "HP / Tablet" : "PC / Laptop";
+            document.getElementById('device-info').innerHTML = `ID Perangkat Terkunci: ${deviceId}<br>Info Sistem: ${isMobile} (${window.innerWidth}x${window.innerHeight})`;
+        }
+
+        function unlockExam() {
+            const inputPin = prompt("Masukkan Kode PIN Pengawas untuk membuka blokir:");
+            if (inputPin === SUPERVISOR_PIN) {
+                violations = 0;
+                localStorage.setItem('exam_violations_12', 0);
+                lockScreen.style.display = 'none';
+                examFrame.style.display = 'block';
+                alert("Kunci berhasil dibuka. Jumlah pelanggaran telah di-reset ke 0.");
+            } else if (inputPin !== null) {
+                alert("Kode PIN salah! Akses ditolak.");
+            }
+        }
+
+        if (violations >= MAX_VIOLATIONS) { 
+            lockExam(); 
+        }
+
+        function recordViolation(alasan) {
+            if (violations < MAX_VIOLATIONS) {
+                violations++;
+                localStorage.setItem('exam_violations_12', violations);
+                if (violations >= MAX_VIOLATIONS) { 
+                    lockExam(); 
+                } else { 
+                    alert(`PERINGATAN! ${alasan}\nPelanggaran: ${violations}/${MAX_VIOLATIONS}`); 
+                }
+            }
+        }
+
+        // Deteksi 1: Pindah tab / buka aplikasi lain / minimize browser
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden) {
+                recordViolation("Anda terdeteksi meninggalkan halaman ujian.");
+            }
+        });
+
+        // Deteksi 2: Split-screen (layar terbelah / mengecilkan jendela)
+        let initialWidth = window.innerWidth;
+        window.addEventListener("resize", function() {
+            if (window.innerWidth < initialWidth * 0.8) {
+                recordViolation("Anda terdeteksi menggunakan layar terbelah (Split Screen).");
+            }
+        });
+
+        // Deteksi 3: Fitur Terjemahan (Google Translate) di Browser
+        const observer = new MutationObserver(function() {
+            const htmlTag = document.documentElement;
+            if (htmlTag.classList.contains('translated-ltr') || 
+                htmlTag.classList.contains('translated-rtl') || 
+                htmlTag.lang !== 'id') {
+                htmlTag.lang = 'id';
+                recordViolation("Dilarang menggunakan fitur Terjemahan (Translate) selama ujian!");
+            }
+        });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] });
+
+        // Deteksi 4: Blokir pintasan keyboard (Ctrl+C, Ctrl+V, Ctrl+U, F12)
+        document.addEventListener("keydown", function(e) {
+            if ((e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'v' || e.key === 'V' || e.key === 'u' || e.key === 'U')) || e.key === 'F12') {
+                e.preventDefault();
+                alert("Fungsi salin-tempel dan inspeksi halaman dinonaktifkan selama ujian!");
+            }
+        });
+    </script>
+</body>
+</html>
